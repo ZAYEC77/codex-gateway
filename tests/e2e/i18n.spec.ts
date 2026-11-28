@@ -88,6 +88,33 @@ test("switches to German and remembers the choice across reloads and new tabs", 
   await expect(page.getByTestId("settings-close-button")).toHaveAccessibleName("Close");
 });
 
+test("switches to Ukrainian and remembers the choice across reloads and new tabs", async ({
+  page,
+}) => {
+  await openApp(page, { interceptRealtime: false });
+  await page.getByTestId("settings-toggle").click();
+  await page.getByRole("tab", { name: "外观", exact: true }).click();
+  await page.getByRole("combobox").first().click();
+  await page.getByRole("option", { name: "Українська", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Налаштування", exact: true })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Вигляд", exact: true })).toBeVisible();
+  await expect(page.getByTestId("settings-close-button")).toHaveAccessibleName("Закрити");
+
+  await reloadApp(page);
+  await expect(page.getByTestId("settings-toggle")).toHaveText("Налаштування");
+  const secondPage = await page.context().newPage();
+  await openApp(secondPage, { resetConfig: false, interceptRealtime: false });
+  await expect(secondPage.getByTestId("settings-toggle")).toHaveText("Налаштування");
+  await secondPage.close();
+
+  await page.getByTestId("settings-toggle").click();
+  await page.getByRole("tab", { name: "Вигляд", exact: true }).click();
+  await page.getByRole("combobox").first().click();
+  await page.getByRole("option", { name: "English", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
+  await expect(page.getByTestId("settings-close-button")).toHaveAccessibleName("Close");
+});
+
 test("updates existing host connection details when the interface language changes", async ({
   page,
   remoteWorkspace,
@@ -120,6 +147,15 @@ test("updates existing host connection details when the interface language chang
 
   await page.getByRole("tab", { name: "Darstellung", exact: true }).click();
   await page.getByRole("combobox").first().click();
+  await page.getByRole("option", { name: "Українська", exact: true }).click();
+  await page.getByRole("tab", { name: "Хости", exact: true }).click();
+  await expect(status).toContainText("З'єднання");
+  await expect(status).toContainText("встановлено");
+  await expect(status).toContainText(host.name);
+  await expect(status).not.toContainText("Connected to Codex");
+
+  await page.getByRole("tab", { name: "Вигляд", exact: true }).click();
+  await page.getByRole("combobox").first().click();
   await page.getByRole("option", { name: "中文", exact: true }).click();
   await page.getByRole("tab", { name: "主机", exact: true }).click();
   await expect(status).toContainText("已连接");
@@ -138,6 +174,12 @@ for (const translation of [
     placeholder: "Weitere Änderungswünsche eingeben",
     title: "Durchgang beendet",
     body: "Status der Unterhaltung auf",
+  },
+  {
+    language: "Українська",
+    placeholder: "Попросіть внести додаткові зміни",
+    title: "Хід завершено",
+    body: "Стан діалогу на",
   },
 ]) {
   test(`translates a real turn completion notification into ${translation.language}`, async ({
