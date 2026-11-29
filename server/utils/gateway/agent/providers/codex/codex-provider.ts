@@ -16,6 +16,7 @@ import type {
 import type { HostRecord, RpcEnvelope } from "~~/shared/types";
 import { SharedCodexClient } from "../../../infra/rpc/shared-codex-client";
 import { buildCurrentTimeReadResponse, isCurrentTimeReadRequest } from "./codex-server-requests";
+import { auditCodexApproval } from "./codex-approval-audit";
 import { mapCodexNotification } from "./codex-event-mapper";
 import { readCodexProjectDefaults } from "./codex-project-defaults";
 
@@ -25,6 +26,7 @@ export const codexProviderAdapter: ProviderAdapter = {
     return new SharedCodexClient(host);
   },
   readProjectDefaults: readCodexProjectDefaults,
+  auditNotification: auditCodexApproval,
   handleServerRequest(client: AgentRpcClient, message: RpcEnvelope) {
     if (!isCurrentTimeReadRequest(message)) return false;
     if (message.id !== undefined) client.respond(message.id, buildCurrentTimeReadResponse());

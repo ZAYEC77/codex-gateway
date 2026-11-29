@@ -80,6 +80,23 @@ function migrate(db: DatabaseSync) {
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
+    CREATE TABLE IF NOT EXISTS approval_audit (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      host_id INTEGER NOT NULL,
+      thread_id TEXT NOT NULL,
+      turn_id TEXT NOT NULL,
+      review_id TEXT NOT NULL,
+      status TEXT NOT NULL,
+      risk_level TEXT,
+      started_at_ms INTEGER NOT NULL,
+      completed_at_ms INTEGER,
+      encrypted_details TEXT NOT NULL,
+      UNIQUE(user_id, host_id, thread_id, review_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_approval_audit_user_time
+      ON approval_audit(user_id, started_at_ms DESC, id DESC);
+
     CREATE TABLE IF NOT EXISTS sessions (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
