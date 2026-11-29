@@ -144,6 +144,9 @@ async function openHostMonitor(hostId: number) {
     </div>
 
     <SidebarFooter class="shrink-0 border-t border-hairline p-3">
+      <NuxtLink to="/approval-audit" class="rounded-lg px-3 py-2 text-sm hover:bg-surface">
+        Approval Audit
+      </NuxtLink>
       <Button
         data-testid="settings-toggle"
         variant="ghost"

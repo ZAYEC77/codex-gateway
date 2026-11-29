@@ -78,6 +78,8 @@ export interface ProviderAdapter {
   createClient(host: HostRecord): AgentRpcClient;
   /** Resolve the provider's effective new-thread settings for a project configuration scope. */
   readProjectDefaults(client: AgentRpcClient, cwd: string): Promise<AgentProjectDefaults>;
+  /** Consume provider-specific audit notifications before timeline routing. */
+  auditNotification?(host: HostRecord, message: RpcEnvelope): boolean;
   /** Handle provider-specific server requests before neutral thread routing. */
   handleServerRequest(client: AgentRpcClient, message: RpcEnvelope): boolean;
   /**

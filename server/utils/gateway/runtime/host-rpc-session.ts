@@ -74,6 +74,7 @@ export class HostRpcSession {
   }
 
   private routeNotification(message: RpcEnvelope) {
+    if (this.provider.auditNotification?.(this.host, message)) return;
     if (message.method === "thread/section/changed") {
       const params = recordFromUnknown(message.params);
       const threadId = stringFromUnknown(params?.threadId);
